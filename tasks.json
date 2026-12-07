@@ -4,5 +4,11 @@
         "titulo": "eliminar el estatus por usuario",
         "estatus": "En-Curso",
         "descripcion": "no tiene sentido que el usuario cree una nueva tarea y esta pueda tener el estatus de realizada... por lo menos para mi no lo tiene"
+    },
+    {
+        "id": 2,
+        "titulo": "Comprobacion de la reestructurada interfaz",
+        "estatus": "En-Curso",
+        "descripcion": "Comprobando la reestructuracion del funcionamiento y funcion de la interfaz en conjunto con la interfaz \"menu\" (La inicial) mientras que se piensa en un mejor diseño para la interfaz de tareas nuevas (Probablemente se quede asi)..."
     }
 ]
