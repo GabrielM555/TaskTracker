@@ -76,7 +76,6 @@ class CLI:
         etiqueta_estatus = f"{cls._subrayar('Estatus')}:"
         etiqueta_desc = f"{cls._subrayar('Descripcion')}:"
 
-        # Compensación visual por los caracteres de control ANSI (\033[4m...\033[0m)
         compensacion = len("\033[4m\033[0m")
 
         print(f"\n{borde}")
@@ -101,28 +100,24 @@ class CLI:
         while True:
             cls._imprimir_cuadricula_ntask(estatus=estatus_fijo)
 
-            # 1. Titulo
             while True:
                 titulo = input("Ingresa el Titulo: ").strip()
                 if titulo:
                     break
                 print("[Error] El Titulo no puede estar vacío.")
 
-            # 2. Descripcion (Estatus queda automáticamente en 'En-Curso')
             while True:
                 descripcion = input("Ingresa la Descripcion: ").strip()
                 if descripcion:
                     break
                 print("[Error] La Descripcion no puede estar vacía.")
 
-            # Cuadrícula completa con los datos ingresados
             cls._imprimir_cuadricula_ntask(
                 titulo=titulo,
                 estatus=estatus_fijo,
                 descripcion=descripcion,
             )
 
-            # Confirmación: s = guardar, n = no guardar, r = revertir y reiniciar
             while True:
                 opcion = (
                     input(
@@ -146,3 +141,88 @@ class CLI:
                     break
                 else:
                     print("[Error] Opción no válida. Usa 's', 'n' o 'r'.")
+
+    @staticmethod
+    def _recortar_celda(texto, ancho):
+        """Adapta el texto a un ancho fijo sin romper la cuadrícula."""
+        texto = str(texto)
+        if len(texto) <= ancho:
+            return texto
+        if ancho <= 3:
+            return texto[:ancho]
+        return f"{texto[: ancho - 3]}..."
+
+    @classmethod
+    def mostrar_cuadricula_tareas(cls, columnas_ordenadas, totales_estatus, pagina, total_paginas):
+        """
+        Dibuja una cuadrícula de 7 filas x 4 columnas (1 fila de encabezados + 6 filas de tareas).
+        columnas_ordenadas: lista de 3 listas (col 0: Realizadas, col 1: No Realizadas, col 2: En Curso),
+        cada una ordenada de más reciente a más vieja.
+        """
+        filas_por_pagina = 6
+        inicio = (pagina - 1) * filas_por_pagina
+        fin = inicio + filas_por_pagina
+
+        encabezados = [
+            "ID",
+            f"0 - Realizadas - ({totales_estatus.get('Realizadas', 0)})",
+            f"1 - No Realizadas - ({totales_estatus.get('No Realizadas', 0)})",
+            f"2 - En Curso - ({totales_estatus.get('En Curso', 0)})",
+        ]
+
+        ancho_id = 6
+        ancho_col = 28
+        anchos = [ancho_id, ancho_col, ancho_col, ancho_col]
+
+        linea_borde = "+" + "+".join("-" * (a + 2) for a in anchos) + "+"
+        linea_sep = "+" + "+".join("=" * (a + 2) for a in anchos) + "+"
+
+        print(f"\n{linea_borde}")
+        fila_enc = (
+            "| "
+            + " | ".join(
+                f"{cls._recortar_celda(enc, anchos[i]):<{anchos[i]}}"
+                for i, enc in enumerate(encabezados)
+            )
+            + " |"
+        )
+        print(fila_enc)
+        print(linea_sep)
+
+        for idx_fila in range(filas_por_pagina):
+            id_fila = inicio + idx_fila
+            celdas = [f"{id_fila:<{ancho_id}}"]
+
+            for col_idx in range(3):
+                lista_col = columnas_ordenadas[col_idx]
+                if id_fila < len(lista_col):
+                    titulo_tarea = lista_col[id_fila].get("titulo", "")
+                else:
+                    titulo_tarea = ""
+                celdas.append(f"{cls._recortar_celda(titulo_tarea, ancho_col):<{ancho_col}}")
+
+            print("| " + " | ".join(celdas) + " |")
+            if idx_fila < filas_por_pagina - 1:
+                print(linea_borde)
+
+        print(linea_borde)
+
+        ancho_total = sum(a + 3 for a in anchos) + 1
+        texto_pag = f"Pag {pagina}/{total_paginas}"
+        print(f"{texto_pag:>{ancho_total}}\n")
+
+    @staticmethod
+    def mostrar_detalle_tarea(fila_id, col_idx, nombre_col, tarea):
+        """Muestra solo ID (posición en su estatus), título, estatus y descripción."""
+        numero_en_estatus = fila_id + 1
+        ancho = 58
+        borde = "=" * ancho
+        print(f"\n{borde}")
+        print("Detalle de la tarea".center(ancho))
+        print(borde)
+        print(f"ID          : {numero_en_estatus} (número {numero_en_estatus} de {nombre_col})")
+        print(f"Título      : {tarea.get('titulo', '')}")
+        print(f"Estatus     : {tarea.get('estatus', '')}")
+        print(f"Descripción : {tarea.get('descripcion', '')}")
+        print(f"{borde}\n")
+
