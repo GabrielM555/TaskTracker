@@ -1,1 +1,8 @@
-[]
+[
+    {
+        "id": 1,
+        "titulo": "eliminar el estatus por usuario",
+        "estatus": "En-Curso",
+        "descripcion": "no tiene sentido que el usuario cree una nueva tarea y esta pueda tener el estatus de realizada... por lo menos para mi no lo tiene"
+    }
+]
