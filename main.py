@@ -11,15 +11,14 @@ from cli import CLI
 
 
 class Main:
-    
-    "funcion del json"
+    """Clase principal que coordina la ejecución y el almacenamiento JSON."""
 
     def __init__(self, nombre_archivo="tasks.json"):
-        self.ruta_archivo = os.path.join(CARPETA_ACTUAL, nombre_archivo)
+        self.ruta_archivo = os.path.join(os.getcwd(), nombre_archivo)
         self.cli = CLI()
 
     def inicializar_almacenamiento(self):
-        "Se crea el archivo JSON y se guarda las task"
+        """Crea el archivo JSON en el directorio actual si no existe o está corrupto."""
         try:
             if not os.path.exists(self.ruta_archivo):
                 with open(self.ruta_archivo, "w", encoding="utf-8") as archivo:
@@ -32,39 +31,66 @@ class Main:
                     return []
                 datos = json.loads(contenido)
                 if not isinstance(datos, list):
-                    raise ValueError("El formato raiz del JSON debe ser una lista")
+                    raise ValueError("El formato raíz del JSON debe ser una lista.")
                 return datos
 
         except (OSError, json.JSONDecodeError, ValueError) as exc:
             print(
                 f"[Advertencia] No se pudo leer/crear '{self.ruta_archivo}' ({exc}). "
-                "Lista vacia en memoria por seguridad"
+                "Se usará una lista vacía en memoria por seguridad."
             )
             return []
 
+    def guardar_tareas(self, tareas):
+        """Guarda la lista completa de tareas en el archivo JSON."""
+        try:
+            with open(self.ruta_archivo, "w", encoding="utf-8") as archivo:
+                json.dump(tareas, archivo, indent=4, ensure_ascii=False)
+            return True
+        except OSError as exc:
+            print(f"[Error] No se pudo guardar en '{self.ruta_archivo}': {exc}")
+            return False
+
+    def manejar_nueva_tarea(self):
+        """Ejecuta el flujo de N-Task y persiste la tarea si se confirma."""
+        tareas = self.inicializar_almacenamiento()
+        nueva_tarea = self.cli.interfaz_nueva_tarea()
+
+        if nueva_tarea is not None:
+            siguiente_id = max((t.get("id", 0) for t in tareas if isinstance(t, dict)), default=0) + 1
+            registro = {
+                "id": siguiente_id,
+                "titulo": nueva_tarea["titulo"],
+                "estatus": nueva_tarea["estatus"],
+                "descripcion": nueva_tarea["descripcion"],
+            }
+            tareas.append(registro)
+            if self.guardar_tareas(tareas):
+                print(f"Tarea #{siguiente_id} guardada correctamente en '{os.path.basename(self.ruta_archivo)}'.")
+
     def construir_parser(self):
-        "Configuracion de los argumentos posicionales de la linea de comandos"
+        """Configura los argumentos posicionales de la línea de comandos."""
         parser = argparse.ArgumentParser(
             prog="main.py",
-            description="Task Tracker CLI - Interfaz inicial",
+            description="Task Tracker CLI",
         )
         parser.add_argument(
             "accion",
             nargs="?",
             choices=["N-Task", "L-Task", "Close"],
-            help="Accion a ejecutar: N-Task, L-Task o Close",
+            help="Acción a ejecutar: N-Task, L-Task o Close",
         )
         return parser
 
     def ejecutar(self, argv=None):
-        "Punto de entrada principal"
+        """Punto de entrada principal del programa."""
         parser = self.construir_parser()
 
         try:
             args = parser.parse_args(argv)
         except SystemExit as exc:
             if exc.code != 0:
-                print("\n[Error] Argumento no valido. Usa los comandos disponibles:\n")
+                print("\n[Error] Argumento no válido. Usa uno de los comandos disponibles:\n")
                 self.cli.mostrar_menu_comandos()
             return exc.code if isinstance(exc.code, int) else 0
 
@@ -82,13 +108,16 @@ class Main:
                 return 0
 
         if accion == "Close":
-            print("Cerrando... ¡Hasta pronto!")
+            print("Cerrando el script. ¡Hasta pronto!")
             return 0
         elif accion == "N-Task":
-            print("Comando 'N-Task' seleccionado (interfaz pendiente de implementar)...")
+            try:
+                self.manejar_nueva_tarea()
+            except (KeyboardInterrupt, EOFError):
+                print("\nCreación de tarea cancelada.")
             return 0
         elif accion == "L-Task":
-            print("Comando 'L-Task' seleccionado (interfaz pendiente de implementar)...")
+            print("Comando 'L-Task' seleccionado (interfaz pendiente de implementar).")
             return 0
         else:
             print(f"[Error] Comando '{accion}' no reconocido. Usa N-Task, L-Task o Close.")
