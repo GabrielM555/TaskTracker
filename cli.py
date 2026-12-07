@@ -1,5 +1,5 @@
 class CLI:
-    """Interfaz"""
+    """Interfaz de línea de comandos para el Task Tracker."""
 
     @staticmethod
     def mostrar_bienvenida():
@@ -13,18 +13,29 @@ class CLI:
 
     @staticmethod
     def mostrar_menu_comandos():
+        encabezado_cmd = "Comandos"
+        encabezado_desc = "Funcion"
+
         comandos = [
             ("N-Task", "Crear una nueva tarea"),
             ("L-Task", "Ver la lista de tareas"),
             ("Close", "Cerrar el script"),
         ]
 
-        ancho_cmd = max(len(cmd) for cmd, _ in comandos) + 2
-        ancho_desc = max(len(desc) for _, desc in comandos) + 2
-        linea_sup = f"+{'-' * (ancho_cmd + 2)}+{'-' * (ancho_desc + 2)}+"
+        ancho_cmd = max(
+            [len(encabezado_cmd)] + [len(cmd) for cmd, _ in comandos]
+        ) + 2
+        ancho_desc = max(
+            [len(encabezado_desc)] + [len(desc) for _, desc in comandos]
+        ) + 2
 
-        print(linea_sup)
+        linea_borde = f"+{'-' * (ancho_cmd + 2)}+{'-' * (ancho_desc + 2)}+"
+        linea_separadora = f"+{'=' * (ancho_cmd + 2)}+{'=' * (ancho_desc + 2)}+"
+
+        print(linea_borde)
+        print(f"| {encabezado_cmd:<{ancho_cmd}} | {encabezado_desc:<{ancho_desc}} |")
+        print(linea_separadora)
         for cmd, desc in comandos:
             print(f"| {cmd:<{ancho_cmd}} | {desc:<{ancho_desc}} |")
-        print(linea_sup)
+        print(linea_borde)
         print()
