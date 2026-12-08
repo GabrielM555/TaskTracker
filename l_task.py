@@ -2,7 +2,7 @@ import re
 
 
 class LTask:
-    """Gestiona la lógica de visualización, paginación y consulta de L-Task."""
+    "Clase que gestiona la logica de visualización, paginacion"
 
     COLUMNAS_ESTATUS = [
         (0, "Realizadas", ("Realizadas", "Realizada")),
@@ -19,7 +19,7 @@ class LTask:
     def organizar_columnas(self, tareas):
         """
         Agrupa tareas por columna (0: Realizadas, 1: No Realizadas, 2: En Curso)
-        ordenadas de más reciente a más vieja, y calcula totales y páginas.
+        ordenadas de mas reciente a mas vieja, y calcula totales y paginas.
         """
         columnas = [[], [], []]
         totales = {
@@ -47,7 +47,7 @@ class LTask:
         return columnas, totales, total_paginas
 
     def ejecutar(self, obtener_tareas_callback):
-        """Ejecuta el bucle interactivo de L-Task recibiendo una función que lee las tareas."""
+        " Se ejecuta el bucle de L-Task "
         while True:
             tareas = obtener_tareas_callback()
             columnas, totales, total_paginas = self.organizar_columnas(tareas)
@@ -65,13 +65,13 @@ class LTask:
 
             print(
                 "Opciones: 'task-<fila>/<columna>' (ej. task-0/0) para ver detalle, "
-                "'pag-<numero>' (ej. pag-2) para cambiar de página, o 'menu' para volver."
+                "'pag-<numero>' para cambiar de pagina, o 'menu' para volver."
             )
 
             try:
                 entrada = input("Ingresa una opción: ").strip()
             except (KeyboardInterrupt, EOFError):
-                print("\nVolviendo al menú principal...")
+                print("\nVolviendo al menu principal...")
                 return
 
             if not entrada:
@@ -89,7 +89,7 @@ class LTask:
                     self.pagina_actual = nueva_pag
                 else:
                     print(
-                        f"[Error] La página {nueva_pag} no existe. "
+                        f"[Error] La pagina {nueva_pag} no existe. "
                         f"Rango disponible: 1 a {total_paginas}."
                     )
                 continue
@@ -120,6 +120,6 @@ class LTask:
                 continue
 
             print(
-                f"[Error] Entrada '{entrada}' no válida. "
+                f"[Error] Entrada '{entrada}' no valida. "
                 "Usa 'task-<fila>/<columna>', 'pag-<numero>' o 'menu'."
             )

@@ -1,12 +1,13 @@
 import os
+import textwrap
 
 
 class CLI:
-    """Interfaz de línea de comandos para el Task Tracker."""
+    " Interfaz de linea de comandos"
 
     @staticmethod
     def _habilitar_ansi_windows():
-        """Activa secuencias de escape ANSI en consolas de Windows si es posible."""
+        " Activa secuencias de escape ANSI en consolas de Windows si se permite"
         if os.name == "nt":
             try:
                 import ctypes
@@ -21,9 +22,26 @@ class CLI:
 
     @classmethod
     def _subrayar(cls, texto):
-        """Subraya el texto indicado usando secuencias ANSI."""
+        " Subraya el texto indicado usando secuencias ANSI "
         cls._habilitar_ansi_windows()
         return f"\033[4m{texto}\033[0m"
+
+    @staticmethod
+    def _envolver_texto(texto, ancho):
+        " Se divide un texto en lineas que no superan el ancho indicado "
+        texto_str = "" if texto is None else str(texto)
+        if ancho <= 1:
+            return [texto_str] if texto_str else [""]
+        lineas = []
+        for parrafo in texto_str.splitlines() or [""]:
+            envueltas = textwrap.wrap(
+                parrafo,
+                width=ancho,
+                break_long_words=True,
+                break_on_hyphens=True,
+            )
+            lineas.extend(envueltas if envueltas else [""])
+        return lineas if lineas else [""]
 
     @staticmethod
     def mostrar_bienvenida():
@@ -66,26 +84,37 @@ class CLI:
 
     @classmethod
     def _imprimir_cuadricula_ntask(cls, titulo="", estatus="En-Curso", descripcion=""):
-        """Dibuja la cuadrícula de formación para N-Task."""
-        ancho_campo = 28
-        ancho_valor = 36
+        " Se dibuja la cuadricula de N-Task con salto de linea dinamico para textos largos "
+        ancho_campo = 22
+        ancho_valor = 48
         borde = f"+{'-' * (ancho_campo + 2)}+{'-' * (ancho_valor + 2)}+"
         separador = f"+{'=' * (ancho_campo + 2)}+{'=' * (ancho_valor + 2)}+"
 
         etiqueta_titulo = f"{cls._subrayar('Titulo')}:"
         etiqueta_estatus = f"{cls._subrayar('Estatus')}:"
         etiqueta_desc = f"{cls._subrayar('Descripcion')}:"
-
         compensacion = len("\033[4m\033[0m")
+
+        filas = [
+            (etiqueta_titulo, cls._envolver_texto(titulo, ancho_valor)),
+            (etiqueta_estatus, cls._envolver_texto(estatus, ancho_valor)),
+            (etiqueta_desc, cls._envolver_texto(descripcion, ancho_valor)),
+        ]
 
         print(f"\n{borde}")
         print(f"| {'N-Task - Nueva Tarea':<{ancho_campo + ancho_valor + 3}} |")
         print(separador)
-        print(f"| {etiqueta_titulo:<{ancho_campo + compensacion}} | {titulo:<{ancho_valor}} |")
-        print(borde)
-        print(f"| {etiqueta_estatus:<{ancho_campo + compensacion}} | {estatus:<{ancho_valor}} |")
-        print(borde)
-        print(f"| {etiqueta_desc:<{ancho_campo + compensacion}} | {descripcion:<{ancho_valor}} |")
+
+        for idx_campo, (etiqueta, lineas_valor) in enumerate(filas):
+            for idx_linea, linea in enumerate(lineas_valor):
+                if idx_linea == 0:
+                    campo_visible = f"{etiqueta:<{ancho_campo + compensacion}}"
+                else:
+                    campo_visible = f"{'':<{ancho_campo}}"
+                print(f"| {campo_visible} | {linea:<{ancho_valor}} |")
+            if idx_campo < len(filas) - 1:
+                print(borde)
+
         print(borde)
 
     @classmethod
@@ -93,7 +122,6 @@ class CLI:
         """
         Captura Titulo y Descripcion con Estatus fijo en 'En-Curso'.
         Permite guardar ('s'), descartar ('n') o revertir y reiniciar ('r').
-        Retorna un dict con la tarea si se elige 's', o None si se elige 'n'.
         """
         estatus_fijo = "En-Curso"
 
@@ -105,6 +133,11 @@ class CLI:
                 if titulo:
                     break
                 print("[Error] El Titulo no puede estar vacío.")
+
+            cls._imprimir_cuadricula_ntask(
+                titulo=titulo,
+                estatus=estatus_fijo,
+            )
 
             while True:
                 descripcion = input("Ingresa la Descripcion: ").strip()
@@ -142,22 +175,18 @@ class CLI:
                 else:
                     print("[Error] Opción no válida. Usa 's', 'n' o 'r'.")
 
-    @staticmethod
-    def _recortar_celda(texto, ancho):
-        """Adapta el texto a un ancho fijo sin romper la cuadrícula."""
-        texto = str(texto)
-        if len(texto) <= ancho:
-            return texto
-        if ancho <= 3:
-            return texto[:ancho]
-        return f"{texto[: ancho - 3]}..."
-
     @classmethod
     def mostrar_cuadricula_tareas(
-        cls, columnas_ordenadas, totales_estatus, pagina, total_paginas, filas_por_pagina=6
+        cls,
+        columnas_ordenadas,
+        totales_estatus,
+        pagina,
+        total_paginas,
+        filas_por_pagina=6,
     ):
         """
-        Dibuja una cuadrícula de 7 filas x 4 columnas (1 fila de encabezados + 6 filas de tareas).
+        Dibuja una cuadrícula dinámica de 7 filas x 4 columnas (1 fila de encabezados + 6 filas de tareas),
+        adaptando el ancho de cada columna según los títulos visibles sin romper el formato.
         """
         inicio = (pagina - 1) * filas_por_pagina
 
@@ -168,10 +197,28 @@ class CLI:
             f"2 - En Curso - ({totales_estatus.get('En Curso', 0)})",
         ]
 
-        ancho_id = 6
-        ancho_col = 28
-        anchos = [ancho_id, ancho_col, ancho_col, ancho_col]
+        ids_pagina = [str(inicio + i) for i in range(filas_por_pagina)]
+        ancho_id = max([len(encabezados[0])] + [len(x) for x in ids_pagina])
 
+        anchos_col = []
+        titulos_por_fila = []
+
+        for col_idx in range(3):
+            lista_col = columnas_ordenadas[col_idx]
+            titulos_visibles = []
+            for idx_fila in range(filas_por_pagina):
+                pos = inicio + idx_fila
+                if pos < len(lista_col):
+                    titulos_visibles.append(str(lista_col[pos].get("titulo", "")))
+                else:
+                    titulos_visibles.append("")
+            titulos_por_fila.append(titulos_visibles)
+
+            max_titulo = max((len(t) for t in titulos_visibles), default=0)
+            ancho_col = max(len(encabezados[col_idx + 1]), min(max(24, max_titulo), 52))
+            anchos_col.append(ancho_col)
+
+        anchos = [ancho_id] + anchos_col
         linea_borde = "+" + "+".join("-" * (a + 2) for a in anchos) + "+"
         linea_sep = "+" + "+".join("=" * (a + 2) for a in anchos) + "+"
 
@@ -179,8 +226,7 @@ class CLI:
         fila_enc = (
             "| "
             + " | ".join(
-                f"{cls._recortar_celda(enc, anchos[i]):<{anchos[i]}}"
-                for i, enc in enumerate(encabezados)
+                f"{encabezados[i]:<{anchos[i]}}" for i in range(len(encabezados))
             )
             + " |"
         )
@@ -188,18 +234,21 @@ class CLI:
         print(linea_sep)
 
         for idx_fila in range(filas_por_pagina):
-            id_fila = inicio + idx_fila
-            celdas = [f"{id_fila:<{ancho_id}}"]
+            lineas_col_0 = cls._envolver_texto(ids_pagina[idx_fila], ancho_id)
+            lineas_cols = [
+                cls._envolver_texto(titulos_por_fila[col_idx][idx_fila], anchos_col[col_idx])
+                for col_idx in range(3)
+            ]
+            todas_las_lineas = [lineas_col_0] + lineas_cols
+            alto_fila = max(len(lineas) for lineas in todas_las_lineas)
 
-            for col_idx in range(3):
-                lista_col = columnas_ordenadas[col_idx]
-                if id_fila < len(lista_col):
-                    titulo_tarea = lista_col[id_fila].get("titulo", "")
-                else:
-                    titulo_tarea = ""
-                celdas.append(f"{cls._recortar_celda(titulo_tarea, ancho_col):<{ancho_col}}")
+            for sub_idx in range(alto_fila):
+                celdas = []
+                for col_i, lineas_c in enumerate(todas_las_lineas):
+                    texto_linea = lineas_c[sub_idx] if sub_idx < len(lineas_c) else ""
+                    celdas.append(f"{texto_linea:<{anchos[col_i]}}")
+                print("| " + " | ".join(celdas) + " |")
 
-            print("| " + " | ".join(celdas) + " |")
             if idx_fila < filas_por_pagina - 1:
                 print(linea_borde)
 
@@ -209,17 +258,35 @@ class CLI:
         texto_pag = f"Pag {pagina}/{total_paginas}"
         print(f"{texto_pag:>{ancho_total}}\n")
 
-    @staticmethod
-    def mostrar_detalle_tarea(fila_id, col_idx, nombre_col, tarea):
-        """Muestra solo ID (posición en su estatus), título, estatus y descripción."""
+    @classmethod
+    def mostrar_detalle_tarea(cls, fila_id, col_idx, nombre_col, tarea):
+        "Se muestra la ID (posición en su estatus), el titulo, estatus y descripcion completa dentro del margen"
         numero_en_estatus = fila_id + 1
-        ancho = 58
-        borde = "=" * ancho
+        ancho_total = 72
+        ancho_etiqueta = 12
+        # Espacio interior restando bordes ("| "), separador (" : ") y borde derecho (" |")
+        ancho_valor = ancho_total - (2 + ancho_etiqueta + 3 + 2)
+        borde = "=" * ancho_total
+        separador = "-" * ancho_total
+
+        campos = [
+            ("ID", f"{numero_en_estatus} (número {numero_en_estatus} de {nombre_col})"),
+            ("Título", tarea.get("titulo", "")),
+            ("Estatus", tarea.get("estatus", "")),
+            ("Descripción", tarea.get("descripcion", "")),
+        ]
+
         print(f"\n{borde}")
-        print("Detalle de la tarea".center(ancho))
-        print(borde)
-        print(f"ID          : {numero_en_estatus} (número {numero_en_estatus} de {nombre_col})")
-        print(f"Título      : {tarea.get('titulo', '')}")
-        print(f"Estatus     : {tarea.get('estatus', '')}")
-        print(f"Descripción : {tarea.get('descripcion', '')}")
+        print(f"|{'Detalle de la tarea'.center(ancho_total - 2)}|")
+        print(separador)
+
+        for etiqueta, valor in campos:
+            lineas = cls._envolver_texto(valor, ancho_valor)
+            for idx, linea in enumerate(lineas):
+                etq_col = f"{etiqueta:<{ancho_etiqueta}}" if idx == 0 else f"{'':<{ancho_etiqueta}}"
+                sep_col = " : " if idx == 0 else "   "
+                contenido = f"{etq_col}{sep_col}{linea:<{ancho_valor}}"
+                print(f"| {contenido} |")
+
         print(f"{borde}\n")
+
