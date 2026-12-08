@@ -12,7 +12,6 @@ from l_task import LTask
 
 
 class Main:
-    """Clase principal que coordina la ejecución y el almacenamiento JSON."""
 
     COMANDOS_VALIDOS = {
         "n-task": "N-Task",
@@ -27,13 +26,13 @@ class Main:
 
     @classmethod
     def normalizar_comando(cls, comando):
-        """Normaliza un comando a su forma canónica sin importar mayúsculas/minúsculas."""
+        " Se validan comando sin importar mayusculas o minusculas"
         if not comando:
             return None
         return cls.COMANDOS_VALIDOS.get(comando.strip().lower())
 
     def inicializar_almacenamiento(self):
-        """Crea el archivo JSON en el directorio actual si no existe o está corrupto."""
+        "Se Crea el archivo JSON en el directorio actual si no existe o está corrupto"
         try:
             if not os.path.exists(self.ruta_archivo):
                 with open(self.ruta_archivo, "w", encoding="utf-8") as archivo:
@@ -46,18 +45,18 @@ class Main:
                     return []
                 datos = json.loads(contenido)
                 if not isinstance(datos, list):
-                    raise ValueError("El formato raíz del JSON debe ser una lista.")
+                    raise ValueError("El formato raiz del JSON debe ser una lista.")
                 return datos
 
         except (OSError, json.JSONDecodeError, ValueError) as exc:
             print(
                 f"[Advertencia] No se pudo leer/crear '{self.ruta_archivo}' ({exc}). "
-                "Se usará una lista vacía en memoria por seguridad."
+                "Se usara una lista vacia en memoria por seguridad."
             )
             return []
 
     def guardar_tareas(self, tareas):
-        """Guarda la lista completa de tareas en el archivo JSON."""
+        " Se Guarda la lista completa de tareas en el JSON"
         try:
             with open(self.ruta_archivo, "w", encoding="utf-8") as archivo:
                 json.dump(tareas, archivo, indent=4, ensure_ascii=False)
@@ -67,7 +66,7 @@ class Main:
             return False
 
     def manejar_nueva_tarea(self):
-        """Ejecuta el flujo de N-Task y persiste la tarea si se confirma."""
+        " Se Ejecuta el flujo de N-Task y persiste la tarea si se confirma"
         tareas = self.inicializar_almacenamiento()
         nueva_tarea = self.cli.interfaz_nueva_tarea()
 
@@ -90,11 +89,11 @@ class Main:
                 )
 
     def manejar_listar_tareas(self):
-        """Delega la vista y navegación de L-Task al módulo LTask."""
+        " Delega la vista y navegación de L-Task al modulo LTask "
         self.l_task.ejecutar(self.inicializar_almacenamiento)
 
     def construir_parser(self):
-        """Configura los argumentos posicionales de la línea de comandos."""
+        " Se configura los argumentos posicionales de la linea de comandos "
         parser = argparse.ArgumentParser(
             prog="main.py",
             description="Task Tracker CLI",
@@ -102,12 +101,12 @@ class Main:
         parser.add_argument(
             "accion",
             nargs="?",
-            help="Acción a ejecutar: N-Task, L-Task o Close (insensible a mayúsculas/minúsculas)",
+            help="Accion a ejecutar: N-Task, L-Task o Close (insensible a mayusculas/minusculas)",
         )
         return parser
 
     def ejecutar(self, argv=None):
-        """Punto de entrada principal del programa."""
+        " Entrada principal del programa "
         parser = self.construir_parser()
 
         try:
@@ -148,18 +147,18 @@ class Main:
                     continue
 
             if accion == "Close":
-                print("Cerrando el script. ¡Hasta pronto!")
+                print("Cerrando... ¡Hasta pronto!")
                 return 0
             elif accion == "N-Task":
                 try:
                     self.manejar_nueva_tarea()
                 except (KeyboardInterrupt, EOFError):
-                    print("\nCreación de tarea cancelada. Volviendo al menú...")
+                    print("\nCreacion de tarea cancelada. Volviendo al menu...")
             elif accion == "L-Task":
                 try:
                     self.manejar_listar_tareas()
                 except (KeyboardInterrupt, EOFError):
-                    print("\nVolviendo al menú principal...")
+                    print("\nVolviendo al menu principal...")
 
 
 if __name__ == "__main__":
