@@ -153,15 +153,13 @@ class CLI:
         return f"{texto[: ancho - 3]}..."
 
     @classmethod
-    def mostrar_cuadricula_tareas(cls, columnas_ordenadas, totales_estatus, pagina, total_paginas):
+    def mostrar_cuadricula_tareas(
+        cls, columnas_ordenadas, totales_estatus, pagina, total_paginas, filas_por_pagina=6
+    ):
         """
         Dibuja una cuadrícula de 7 filas x 4 columnas (1 fila de encabezados + 6 filas de tareas).
-        columnas_ordenadas: lista de 3 listas (col 0: Realizadas, col 1: No Realizadas, col 2: En Curso),
-        cada una ordenada de más reciente a más vieja.
         """
-        filas_por_pagina = 6
         inicio = (pagina - 1) * filas_por_pagina
-        fin = inicio + filas_por_pagina
 
         encabezados = [
             "ID",
@@ -225,4 +223,3 @@ class CLI:
         print(f"Estatus     : {tarea.get('estatus', '')}")
         print(f"Descripción : {tarea.get('descripcion', '')}")
         print(f"{borde}\n")
-
