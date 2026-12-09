@@ -16,9 +16,9 @@
     {
         "id": 3,
         "description": "Ir al gimnasio antes de las 7pm",
-        "status": "todo",
+        "status": "in-progress",
         "createdAt": "2026-12-08T12:00:00",
-        "updatedAt": "2026-12-08T12:00:00"
+        "updatedAt": "2026-12-08T22:48:07"
     },
     {
         "id": 4,
@@ -26,5 +26,19 @@
         "status": "done",
         "createdAt": "2026-12-08T09:15:00",
         "updatedAt": "2026-12-08T11:00:00"
+    },
+    {
+        "id": 5,
+        "description": "Comprar pan",
+        "status": "todo",
+        "createdAt": "2026-12-08T21:13:37",
+        "updatedAt": "2026-12-08T21:13:37"
+    },
+    {
+        "id": 6,
+        "description": "Hacer la cama",
+        "status": "todo",
+        "createdAt": "2026-12-08T22:47:07",
+        "updatedAt": "2026-12-08T22:48:19"
     }
 ]
