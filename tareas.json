@@ -1,0 +1,30 @@
+[
+    {
+        "id": 1,
+        "description": "Comprar leche y pan para el desayuno",
+        "status": "todo",
+        "createdAt": "2026-12-08T10:00:00",
+        "updatedAt": "2026-12-08T10:00:00"
+    },
+    {
+        "id": 2,
+        "description": "Estudiar Python y manejo de archivos JSON",
+        "status": "in-progress",
+        "createdAt": "2026-12-08T11:30:00",
+        "updatedAt": "2026-12-08T12:15:00"
+    },
+    {
+        "id": 3,
+        "description": "Ir al gimnasio antes de las 7pm",
+        "status": "todo",
+        "createdAt": "2026-12-08T12:00:00",
+        "updatedAt": "2026-12-08T12:00:00"
+    },
+    {
+        "id": 4,
+        "description": "Configurar proyecto CLI en VS Code",
+        "status": "done",
+        "createdAt": "2026-12-08T09:15:00",
+        "updatedAt": "2026-12-08T11:00:00"
+    }
+]
